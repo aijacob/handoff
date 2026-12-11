@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in handoff did not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of handoff doctor
+      description: Run `npx @aijacob/handoff doctor` in the project and paste the output. Remove anything private first.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: handoff version, Node version, OS, and the agent (Claude Code version if relevant).
+      placeholder: handoff 0.1.0, Node 22.11, Windows 11, Claude Code 2.1.300
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please do not paste transcripts or handoff files that contain secrets. For security problems, see SECURITY.md instead.

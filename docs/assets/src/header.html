@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+  #frame { width: 760px; padding: 20px 8px; display: flex; align-items: center; gap: 28px; }
+  .mark { width: 132px; height: 132px; flex: none; }
+  .word { font-size: 112px; color: var(--ink); }
+  .line { margin-top: 16px; font-size: 30px; color: var(--dusk); letter-spacing: -0.005em; }
+</style>
+</head>
+<body>
+<script>if (location.search === '?dark') document.documentElement.classList.add('dark');</script>
+<div id="frame">
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+    <rect class="ended" x="5" y="12" width="22" height="40" rx="6" stroke-width="3.5"/>
+    <rect class="next" x="37" y="12" width="22" height="40" rx="6"/>
+    <rect class="baton" x="14" y="28" width="36" height="9" rx="4.5" transform="rotate(-16 32 32.5)"/>
+  </svg>
+  <div>
+    <div class="word">handoff</div>
+    <div class="line">Never lose context again.</div>
+  </div>
+</div>
+</body>
+</html>

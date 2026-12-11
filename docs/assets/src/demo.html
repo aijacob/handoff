@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+  #frame {
+    position: relative; width: 1000px; height: 520px; padding: 34px;
+    background: var(--paper); border-radius: 20px; border: 1px solid var(--rule);
+    display: flex; justify-content: space-between;
+  }
+  .pane {
+    width: 420px; background: var(--pane); border-radius: 14px; border: 1px solid var(--rule);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .pane.ended { border-style: dashed; }
+  .pane.ended .body { opacity: 0.72; }
+  .bar { display: flex; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--rule); font-size: 14px; }
+  .bar b { font-weight: 700; }
+  .bar span { color: var(--dusk); }
+  .body { padding: 16px 18px; font-size: 15px; line-height: 1.62; white-space: pre; }
+  .you { color: var(--lane); font-weight: 700; }
+  .dim { color: var(--dusk); }
+  .inject {
+    margin: 2px 0 14px; padding: 10px 12px; border-left: 3px solid var(--lane);
+    background: var(--lane-soft); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.55;
+  }
+  .tag { font-family: 'DM Sans', sans-serif; font-size: 12.5px; color: var(--dusk); margin-bottom: 4px; display: block; white-space: normal; }
+  .baton {
+    position: absolute; left: 50%; top: 438px; width: 300px; height: 46px; margin-left: -150px;
+    background: var(--baton); color: var(--baton-ink); border-radius: 23px;
+    transform: rotate(-7deg); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; box-shadow: 0 10px 24px -10px rgba(20, 23, 58, 0.55);
+  }
+</style>
+</head>
+<body>
+<script>if (location.search === '?dark') document.documentElement.classList.add('dark');</script>
+<div id="frame">
+  <div class="pane ended">
+    <div class="bar"><b>Session 1</b><span>ends 17:08</span></div>
+<div class="body mono"><span class="you">&gt; /handoff:handoff</span>
+<span class="dim">  Wrote .handoff/feat-login.md</span>
+<span class="dim">  Next: fix validateEmail() in</span>
+<span class="dim">  src/Login.tsx so the empty-email</span>
+<span class="dim">  test passes.</span>
+
+<span class="you">&gt; /clear</span></div>
+  </div>
+
+  <div class="pane">
+    <div class="bar"><b>Session 2</b><span>starts 17:12</span></div>
+<div class="body mono"><div class="inject"><span class="tag">Added by the SessionStart hook</span>Previous session handoff for
+branch feat/login, written
+4 minutes ago.
+## Next steps
+1. Fix validateEmail() in src/Login.tsx
+2. Run npm test, then npm run build</div><span class="you">&gt; where were we?</span>
+  Fixing validateEmail() for the
+  empty-email case. HEAD has not moved,
+  so I'll start there and run npm test.</div>
+  </div>
+
+  <div class="baton mono">.handoff/feat-login.md</div>
+</div>
+</body>
+</html>

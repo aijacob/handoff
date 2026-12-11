@@ -1,0 +1,15 @@
+{
+  "name": "handoff",
+  "displayName": "handoff",
+  "version": "0.1.0",
+  "description": "Never lose context again. Saves where your agent was before /clear, compaction or closing the session, and restores it next time.",
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "email": "aijacob@oldport.ae",
+    "url": "https://github.com/aijacob"
+  },
+  "homepage": "https://github.com/aijacob/handoff#readme",
+  "repository": "https://github.com/aijacob/handoff",
+  "license": "MIT",
+  "keywords": ["handoff", "context", "compaction", "session", "resume", "memory", "hooks"]
+}

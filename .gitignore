@@ -1,0 +1,4 @@
+node_modules/
+*.tgz
+.handoff/
+.DS_Store

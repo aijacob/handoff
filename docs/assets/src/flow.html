@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+  #frame {
+    position: relative; width: 1000px; height: 392px;
+    background: var(--paper); border-radius: 20px; border: 1px solid var(--rule);
+  }
+  .col-title { position: absolute; top: 30px; font-size: 15px; font-weight: 700; color: var(--dusk); }
+  .pill {
+    position: absolute; left: 34px; width: 300px; height: 84px; padding: 14px 18px;
+    background: var(--pane); border: 1px solid var(--rule); border-radius: 12px;
+  }
+  .pill .ev { font-size: 16px; font-weight: 700; color: var(--lane); }
+  .pill .what { margin-top: 5px; font-size: 15px; line-height: 1.35; }
+  .store {
+    position: absolute; left: 392px; top: 96px; width: 248px; height: 262px; padding: 18px 20px;
+    background: var(--pane); border: 2px solid var(--lane); border-radius: 14px;
+  }
+  .store .name { font-size: 19px; font-weight: 700; }
+  .store ul { list-style: none; margin-top: 14px; font-size: 14px; line-height: 1.85; }
+  .store li span { color: var(--dusk); }
+  .store .note { margin-top: 12px; font-size: 13.5px; color: var(--dusk); line-height: 1.4; }
+  .next {
+    position: absolute; left: 718px; top: 150px; width: 248px; padding: 18px 20px;
+    background: var(--lane); color: #ffffff; border-radius: 14px;
+  }
+  .dark .next { color: #14173a; }
+  .next .ev { font-size: 16px; font-weight: 700; }
+  .next .what { margin-top: 8px; font-size: 15px; line-height: 1.42; }
+  svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .wire { fill: none; stroke: var(--lane); stroke-width: 2.5; }
+  .baton-wire { fill: none; stroke: var(--baton); stroke-width: 9; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<script>if (location.search === '?dark') document.documentElement.classList.add('dark');</script>
+<div id="frame">
+  <svg class="wires" viewBox="0 0 1000 392">
+    <path class="wire" d="M334 112 C 366 112, 360 190, 392 190"/>
+    <path class="wire" d="M334 214 C 362 214, 364 226, 392 226"/>
+    <path class="wire" d="M334 316 C 366 316, 360 262, 392 262"/>
+    <path class="baton-wire" d="M652 228 L 704 228"/>
+    <path d="M700 216 L 716 228 L 700 240 Z" fill="var(--baton)"/>
+  </svg>
+
+  <div class="col-title" style="left:34px">During any session</div>
+  <div class="col-title" style="left:392px">In your project</div>
+  <div class="col-title" style="left:718px">Next session</div>
+
+  <div class="pill" style="top:70px">
+    <div class="ev mono">/handoff:handoff</div>
+    <div class="what">The agent writes the full handoff, next steps first.</div>
+  </div>
+  <div class="pill" style="top:172px">
+    <div class="ev mono">PreCompact</div>
+    <div class="what">Snapshot from the transcript before compaction. No LLM.</div>
+  </div>
+  <div class="pill" style="top:274px">
+    <div class="ev mono">SessionEnd</div>
+    <div class="what">Snapshot again when you /clear or close the session.</div>
+  </div>
+
+  <div class="store">
+    <div class="name mono">.handoff/</div>
+    <ul class="mono">
+      <li>feat-login.md <span>agent</span></li>
+      <li>auto/feat-login-…08.md</li>
+      <li>auto/feat-login-…41.md</li>
+      <li><span>newest 5 per branch</span></li>
+    </ul>
+    <div class="note">Gitignored, secrets redacted, one file per branch.</div>
+  </div>
+
+  <div class="next">
+    <div class="ev mono">SessionStart</div>
+    <div class="what">Injects this branch's handoff, agent file first. Skipped after 14 days, capped at 8,000 characters.</div>
+  </div>
+</div>
+</body>
+</html>

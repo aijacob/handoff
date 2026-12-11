@@ -1,0 +1,10 @@
+---
+description: Read the branch handoff at the start of a session and write one before it ends, so work survives a new chat.
+alwaysApply: true
+---
+
+This project keeps a handoff file per git branch in `.handoff/`.
+
+- At the start of a chat: if `.handoff/<branch-slug>.md` exists (or, failing that, the newest `.handoff/auto/<branch-slug>-*.md`), read it. Verify it before acting: compare its `Commit:` with `git rev-parse HEAD`, check `git diff --stat <commit>`, and say clearly if it is older than 14 days or names a different branch. Then summarise it in 5 lines and propose the first next step.
+- When the user asks for a handoff, or before a long chat ends: overwrite `.handoff/<branch-slug>.md` with a header (Date, Branch exactly as git prints it, Commit, Dirty yes/no) and these sections, under 150 lines: `## Goal`, `## Status`, `## Done` (with how each item was verified), `## In progress`, `## Next steps` (ordered, concrete), `## Decisions`, `## Dead ends`, `## Files touched`, `## Commands`, `## Open questions`. Facts only, no secrets, mark anything you did not check as `(unverified)`.
+- Branch slug: lowercase the branch name, replace every run of characters other than a-z and 0-9 with `-`, trim `-` from the ends, max 60 characters. Use `no-git` outside a git repo.

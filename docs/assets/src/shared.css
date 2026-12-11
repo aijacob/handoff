@@ -1,0 +1,29 @@
+/* handoff artwork tokens. Rendered to PNG by scripts/render_assets.py. */
+:root {
+  --paper: #f6f7fb;
+  --pane: #ffffff;
+  --ink: #1a1d3d;
+  --lane: #5664e8;
+  --lane-soft: #e8eafc;
+  --baton: #ffc53d;
+  --baton-ink: #1a1d3d;
+  --dusk: #6b7199;
+  --rule: #d9dcef;
+}
+.dark {
+  --paper: #14173a;
+  --pane: #1c2050;
+  --ink: #eef0ff;
+  --lane: #7c87ff;
+  --lane-soft: #262b66;
+  --dusk: #a3a9d6;
+  --rule: #323877;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body { font-family: 'DM Sans', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.mono { font-family: 'Anonymous Pro', 'DejaVu Sans Mono', monospace; }
+.word { font-family: 'Archivo Black', sans-serif; letter-spacing: -0.03em; line-height: 0.9; }
+.mark .ended { fill: none; stroke: var(--lane); }
+.mark .next { fill: var(--lane); }
+.mark .baton { fill: var(--baton); }
