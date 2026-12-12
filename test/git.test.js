@@ -40,7 +40,11 @@ test('subdirectory resolves to the repo root', () => {
   const dir = makeRepo('main');
   try {
     fs.mkdirSync(path.join(dir, 'a', 'b'), { recursive: true });
-    assert.equal(path.resolve(gitInfo(path.join(dir, 'a', 'b')).root), path.resolve(dir));
+    const real = (p) => {
+      const r = fs.realpathSync.native(p);
+      return process.platform === 'win32' ? r.toLowerCase() : r;
+    };
+    assert.equal(real(gitInfo(path.join(dir, 'a', 'b')).root), real(dir));
   } finally {
     rm(dir);
   }

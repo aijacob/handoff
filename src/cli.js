@@ -318,7 +318,9 @@ export function cmdSnapshot(flags, { cwd, out, err }) {
   }
   writeAtomic(target, content);
   pruneSnapshots(root, slug, config.keepSnapshots);
-  out(path.relative(cwd, target).split(path.sep).join('/'));
+  // Relative to the project root, not the cwd: on Windows the cwd can use an 8.3 short name
+  // (C:\Users\RUNNER~1) for the same folder git reports by its long name.
+  out(path.relative(root, target).split(path.sep).join('/'));
   if (parsed.stats.corrupted) err(`warning: skipped ${parsed.stats.corrupted} unreadable line(s) in the transcript`);
   return 0;
 }
