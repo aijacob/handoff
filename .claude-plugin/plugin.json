@@ -10,6 +10,6 @@
   },
   "homepage": "https://github.com/aijacob/handoff#readme",
   "repository": "https://github.com/aijacob/handoff",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": ["handoff", "context", "compaction", "session", "resume", "memory", "hooks"]
 }

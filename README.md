@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/aijacob/handoff/actions/workflows/ci.yml"><img src="https://github.com/aijacob/handoff/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5664E8" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-5664E8" alt="Apache 2.0 license"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-5664E8" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/runtime%20dependencies-0-5664E8" alt="Zero runtime dependencies">
 </p>
@@ -197,4 +197,10 @@ No build step and no dependencies. CI runs the suite on Linux, macOS and Windows
 
 ## License
 
-[MIT](LICENSE) © Athul Iyju Jacob
+[Apache 2.0](LICENSE) © Athul Iyju Jacob
+
+**Using handoff in your own project?** If you share it or something built on it, keep the [NOTICE](https://github.com/aijacob/handoff/blob/main/NOTICE) file with it, as the license asks. A visible credit is optional and always welcome:
+
+```md
+[![Made with handoff](https://img.shields.io/badge/made_with-handoff-5664E8)](https://github.com/aijacob/handoff)
+```

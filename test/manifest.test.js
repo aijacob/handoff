@@ -18,7 +18,7 @@ test('plugin.json', () => {
   assert.ok(!/^(claude|anthropic|cc-plugin)-/.test(plugin.name), 'not a reserved name');
   assert.equal(plugin.version, pkg.version, 'plugin and npm versions match');
   assert.equal(typeof plugin.author?.name, 'string');
-  assert.equal(plugin.license, 'MIT');
+  assert.equal(plugin.license, 'Apache-2.0');
   assert.doesNotThrow(() => new URL(plugin.homepage));
 });
 

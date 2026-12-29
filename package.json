@@ -19,7 +19,8 @@
     "src/",
     "docs/REFERENCES.md",
     "CHANGELOG.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test"
@@ -39,7 +40,7 @@
     "opencode"
   ],
   "author": "Athul Iyju Jacob <aijacob@oldport.ae> (https://github.com/aijacob)",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/aijacob/handoff#readme",
   "repository": {
     "type": "git",
