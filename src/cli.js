@@ -9,7 +9,7 @@ import { renderAutoSnapshot } from './render.js';
 import { selfIgnoreContent } from './hooks.js';
 import {
   slugify,
-  findHandoff,
+  resolveHandoff,
   snapshotFile,
   writeAtomic,
   pruneSnapshots,
@@ -279,14 +279,18 @@ export function cmdShow(flags, { cwd, out, err }) {
   const { root, info } = projectRoot(cwd);
   const branch = flags.branch || (info.isRepo ? info.branch : null);
   const slug = flags.branch ? slugify(flags.branch) : info.isRepo ? slugify(info.branch) : NO_GIT_SLUG;
-  const found = findHandoff(root, slug, branch);
+  const { handoff: found, newer } = resolveHandoff(root, slug, branch);
   if (!found) {
     err(`No handoff for branch ${branch || 'no-git'} (looked for .handoff/${slug}.md and .handoff/auto/${slug}-*.md).`);
     err('Write one with /handoff:handoff (plugin) or /handoff, or build one with: handoff snapshot --transcript <file>');
     return 1;
   }
-  out(`<!-- ${path.relative(root, found.path).split(path.sep).join('/')} (${found.kind}) -->`);
-  out(found.content.replace(/\r\n/g, '\n').trimEnd());
+  // Same order as the session start hook: work done after the handoff comes first.
+  for (const h of newer ? [newer, found] : [found]) {
+    const label = h === newer ? 'auto, newer than the handoff' : h.kind;
+    out(`<!-- ${path.relative(root, h.path).split(path.sep).join('/')} (${label}) -->`);
+    out(h.content.replace(/\r\n/g, '\n').trimEnd());
+  }
   return 0;
 }
 
@@ -440,12 +444,13 @@ export function cmdDoctor(flags, { cwd, out, env = process.env, home = os.homedi
   for (const m of [...new Set(missingRuntime)]) fail(`hook script ${m} is missing`, 'run handoff init --claude');
 
   const slug = info.isRepo ? slugify(info.branch) : NO_GIT_SLUG;
-  const found = findHandoff(root, slug, info.isRepo ? info.branch : null);
+  const { handoff, newer, expired } = resolveHandoff(root, slug, info.isRepo ? info.branch : null, { maxAgeDays: config.maxAgeDays });
+  const found = handoff || expired;
   if (found) {
     const days = Math.floor((Date.now() - found.writtenAt) / 86400000);
     const msg = `current handoff: ${path.relative(root, found.path).split(path.sep).join('/')} (${found.kind}, ${days} day(s) old)`;
-    if (days > config.maxAgeDays) warn(`${msg}, older than maxAgeDays so it will not be injected`);
-    else ok(msg);
+    if (expired) warn(`${msg}, older than maxAgeDays so it will not be injected`);
+    else ok(newer ? `${msg}, injected together with the newer snapshot ${newer.path.split(/[\\/]/).pop()}` : msg);
   } else ok('no handoff for this branch yet');
 
   out(failures ? `\n${failures} problem(s) found.` : '\nAll checks passed.');

@@ -12,7 +12,8 @@ Do not trust the handoff until you have checked it against the code.
 1. Get the branch: `git symbolic-ref --short HEAD` (detached HEAD: `detached-` + `git rev-parse --short HEAD`; not a git repo: `no-git`).
 2. Slug it: lowercase, every run of characters other than a-z and 0-9 becomes `-`, trim `-` from both ends, max 60 characters.
 3. Read `.handoff/<slug>.md` at the project root. If it does not exist, look for another `.handoff/*.md` whose `Branch:` line names the current branch exactly. Failing that, read the newest file in `.handoff/auto/` whose name is `<slug>-<timestamp>.md`.
-4. If neither exists, say there is no handoff for this branch, list any other files in `.handoff/` (they belong to other branches), and stop.
+4. If you found a written handoff, also check `.handoff/auto/` for a `<slug>-<timestamp>.md` more than 15 minutes newer. If there is one, work continued after the handoff: read it too, trust it for what happened last, and treat the handoff's next steps as possibly already done.
+5. If nothing exists, say there is no handoff for this branch, list any other files in `.handoff/` (they belong to other branches), and stop.
 
 ## 2. Verify before acting
 

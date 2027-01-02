@@ -44,6 +44,12 @@ test('show prints the handoff, or exits 1 when there is none', () => {
     assert.equal(r.code, 0);
     assert.match(r.stdout, /<!-- \.handoff\/feat-login\.md \(agent\) -->/);
     assert.ok(!r.stdout.includes('\r'));
+    // Work done after the handoff is printed first, in the order the next session sees it.
+    fs.writeFileSync(path.join(repo, '.handoff', 'feat-login.md'), '# Handoff: feat/login\n\n- Date: 2026-12-11T08:00:00Z\n\nwritten part\n');
+    fs.mkdirSync(path.join(repo, '.handoff', 'auto'), { recursive: true });
+    fs.writeFileSync(path.join(repo, '.handoff', 'auto', 'feat-login-2026-12-11T12-00-00.000Z.md'), '# newer part\n');
+    r = runCli(['show'], { cwd: repo });
+    assert.ok(r.stdout.indexOf('# newer part') >= 0 && r.stdout.indexOf('# newer part') < r.stdout.indexOf('written part'));
     fs.writeFileSync(path.join(repo, '.handoff', 'main.md'), '# main');
     assert.match(runCli(['show', '--branch', 'main'], { cwd: repo }).stdout, /# main/);
   } finally {

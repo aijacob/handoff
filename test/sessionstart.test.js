@@ -123,20 +123,68 @@ test('falls back to the newest auto snapshot and labels it', () => {
   }
 });
 
-test('mentions a newer auto snapshot when the agent file is older', () => {
+const snapshotDoc = (date, tail = '') =>
+  `# Handoff (auto snapshot): main\n\n- Date: ${date.toISOString()}\n- Branch: main\n- Dirty: yes\n- Source: auto snapshot\n\n## Recent user messages\n1. newest request\n\n## Tasks\n- [x] Run the tests (completed)\n${tail}`;
+const contextOf = (res) => JSON.parse(res.output).hookSpecificOutput.additionalContext;
+
+test('work done after the handoff comes first, then the handoff marked as possibly out of date', () => {
   const repo = makeRepo('main');
   try {
     const now = new Date();
-    writeAtomic(branchFile(repo, 'main'), handoffDoc('main', new Date(now - 5 * 3600e3)));
-    writeAtomic(snapshotFile(repo, 'main', new Date(now - 60e3)), '# auto');
+    const wrote = new Date(now - 5 * 3600e3);
+    writeAtomic(branchFile(repo, 'main'), handoffDoc('main', wrote, '\n## Dead ends\n- regex only: failed\n'));
+    writeAtomic(snapshotFile(repo, 'main', new Date(now - 60e3)), snapshotDoc(new Date(now - 60e3)));
     const res = runSessionStart({ cwd: repo, source: 'clear' }, { now });
-    assert.equal(res.kind, 'agent');
-    assert.match(JSON.parse(res.output).hookSpecificOutput.additionalContext, /A newer auto snapshot exists/);
+    assert.ok(res.newer);
+    const ctx = contextOf(res);
+    assert.ok(ctx.startsWith('Previous session handoff for branch main, written 1 minute ago. Verify'), ctx.slice(0, 120));
+    const order = ['# Latest activity (auto snapshot, 1 minute ago)', '1. newest request', '# Earlier handoff (written 5 hours ago, may be out of date)', '1. Run the tests', '- regex only: failed'];
+    const at = order.map((t) => ctx.indexOf(t));
+    assert.ok(at.every((i) => i >= 0), `all parts present: ${at}`);
+    assert.deepEqual(at, [...at].sort((x, y) => x - y), 'in this order');
 
-    // /handoff then /clear: the SessionEnd snapshot lands seconds later and is not worth flagging.
+    // /handoff then /clear: the SessionEnd snapshot lands moments later, so the handoff is used alone.
     writeAtomic(branchFile(repo, 'main'), handoffDoc('main', new Date(now - 90e3)));
     const quick = runSessionStart({ cwd: repo, source: 'clear' }, { now });
-    assert.doesNotMatch(JSON.parse(quick.output).hookSpecificOutput.additionalContext, /A newer auto snapshot exists/);
+    assert.equal(quick.newer, null);
+    assert.doesNotMatch(contextOf(quick), /Latest activity|out of date/);
+  } finally {
+    rm(repo);
+  }
+});
+
+test('both parts are redacted and stay inside the cap, and next steps are never cut', () => {
+  const repo = makeRepo('main');
+  try {
+    const now = new Date();
+    const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
+    const steps = many(40, (i) => `${i + 2}. step number ${i} with a few words of detail`);
+    const files = `\n## Files touched\n${many(300, (i) => `- \`src/f${i}.js\`: file ${i}`)}\n`;
+    writeAtomic(branchFile(repo, 'main'), handoffDoc('main', new Date(now - 5 * 3600e3), `${steps}\nuse DB_PASSWORD=hunter2horse\n${files}`));
+    writeAtomic(snapshotFile(repo, 'main', now), snapshotDoc(now, `${files}\n## Commands\n- \`API_TOKEN=abcd1234efgh deploy\` (exit 0)\n`));
+    for (const maxInjectChars of [8000, 4000]) {
+      writeAtomic(path.join(repo, '.handoff.json'), JSON.stringify({ maxInjectChars }));
+      const ctx = contextOf(runSessionStart({ cwd: repo, source: 'clear' }, { now }));
+      assert.ok(ctx.length <= maxInjectChars, `length ${ctx.length} of ${maxInjectChars}`);
+      assert.ok(ctx.includes('1. newest request'));
+      for (let i = 0; i < 40; i++) assert.ok(ctx.includes(`step number ${i} with`), `step ${i} kept at ${maxInjectChars}`);
+      assert.ok(!ctx.includes('hunter2horse') && !ctx.includes('abcd1234efgh'));
+    }
+  } finally {
+    rm(repo);
+  }
+});
+
+test('an expired handoff does not hide a recent snapshot', () => {
+  const repo = makeRepo('main');
+  try {
+    const now = new Date();
+    writeAtomic(branchFile(repo, 'main'), handoffDoc('main', new Date(now - 20 * DAY)));
+    writeAtomic(snapshotFile(repo, 'main', new Date(now - 3600e3)), snapshotDoc(new Date(now - 3600e3)));
+    const res = runSessionStart({ cwd: repo, source: 'startup' }, { now });
+    assert.equal(res.kind, 'auto');
+    assert.ok(contextOf(res).includes('1. newest request'));
+    assert.ok(!contextOf(res).includes('Ship it.'), 'the expired handoff is left out');
   } finally {
     rm(repo);
   }
