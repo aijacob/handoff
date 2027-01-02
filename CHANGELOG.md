@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- A handoff that was written, then followed by more work, no longer hides that work from the next session. The newest snapshot is now loaded first, followed by the handoff marked as possibly out of date.
+- A written handoff older than `maxAgeDays` no longer stops a recent snapshot from being loaded.
+- `handoff show` and `handoff doctor` follow the same rules as the session start hook.
+
+### Changed
+
 - The license is now Apache 2.0 instead of MIT, with a NOTICE file that credits Athul Iyju Jacob. Versions already released stay under MIT.
 
 ## [0.1.0] - 2026-12-11

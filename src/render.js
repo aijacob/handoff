@@ -187,3 +187,43 @@ export function buildInjection({ branch, writtenAt, content, now = new Date(), m
   const { text, truncated } = truncateSections(content, budget);
   return { text: `${head}\n\n${text}`.trimEnd(), truncated };
 }
+
+/** Snapshot text without the lines that only make sense when it stands alone. */
+function snapshotBody(content) {
+  const doc = splitSections(content);
+  doc.preamble = doc.preamble.filter((l) => !/^#\s/.test(l) && !/^- (Date|Branch|Source):/.test(l));
+  return joinSections(doc);
+}
+
+/**
+ * Work continued after the handoff was written: show the latest activity first, then the handoff
+ * marked as possibly out of date, so finished steps are not repeated and its decisions are not lost.
+ * The two parts are cut separately, because they share section names.
+ */
+export function buildCombinedInjection({ branch, handoff, snapshot, now = new Date(), maxChars = 8000, notes = [] }) {
+  const head = injectionHeader(branch, snapshot.writtenAt, now);
+  const latestTitle = [
+    `# Latest activity (auto snapshot, ${relativeTime(snapshot.writtenAt, now)})`,
+    'Work continued after the last written handoff. This is what happened most recently.',
+  ].join('\n');
+  const earlierTitle = [
+    `# Earlier handoff (written ${relativeTime(handoff.writtenAt, now)}, may be out of date)`,
+    'Some of these next steps may already be done. Check them against the latest activity and the code first. Decisions and dead ends are still useful.',
+    ...notes,
+  ].join('\n');
+  const assemble = (a, b) => `${head}\n\n${latestTitle}\n\n${a.text.trim()}\n\n${earlierTitle}\n\n${b.text.trim()}`;
+
+  const body = snapshotBody(snapshot.content);
+  const budget = Math.max(400, maxChars - assemble({ text: '' }, { text: '' }).length);
+  const full = truncateSections(handoff.content, Infinity).text.length;
+  // The snapshot gets at least half the room, or whatever the handoff leaves free.
+  let latest = truncateSections(body, Math.max(Math.floor(budget / 2), budget - full));
+  const earlier = truncateSections(handoff.content, budget - latest.text.length);
+  let text = assemble(latest, earlier);
+  if (text.length > maxChars) {
+    // Next steps are never cut, so a long list takes its room from the snapshot.
+    latest = truncateSections(body, Math.max(200, budget - earlier.text.length));
+    text = assemble(latest, earlier);
+  }
+  return { text, truncated: [...latest.truncated, ...earlier.truncated] };
+}

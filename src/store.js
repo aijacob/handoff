@@ -186,6 +186,10 @@ export function findHandoff(root, slug, branch = null) {
   if (direct) return direct;
   const byHeader = findByBranchHeader(root, branch, agent);
   if (byHeader) return byHeader;
+  return readNewestSnapshot(root, slug);
+}
+
+function readNewestSnapshot(root, slug) {
   const [latest] = listSnapshots(root, slug);
   if (!latest) return null;
   try {
@@ -194,4 +198,30 @@ export function findHandoff(root, slug, branch = null) {
   } catch {
     return null;
   }
+}
+
+/** Writing a handoff and then clearing leaves a snapshot moments later; only a real gap counts as newer work. */
+export const NEWER_SNAPSHOT_GRACE_MS = 15 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Decide what the next session should see:
+ * - handoff: the agent-written file, or the newest snapshot when there is no usable agent file
+ * - newer: a snapshot of work done well after the agent file was written, otherwise null
+ * - expired: the newest thing found when everything is older than maxAgeDays
+ */
+export function resolveHandoff(root, slug, branch = null, { maxAgeDays = Infinity, now = new Date() } = {}) {
+  const fresh = (h) => h && now - h.writtenAt <= maxAgeDays * DAY_MS;
+  const found = findHandoff(root, slug, branch);
+  if (!found) return { handoff: null, newer: null, expired: null };
+  if (found.kind === 'auto') {
+    return fresh(found) ? { handoff: found, newer: null, expired: null } : { handoff: null, newer: null, expired: found };
+  }
+  const snapshot = readNewestSnapshot(root, slug);
+  // An agent file past its age limit must not hide recent work.
+  if (!fresh(found)) {
+    return fresh(snapshot) ? { handoff: snapshot, newer: null, expired: null } : { handoff: null, newer: null, expired: found };
+  }
+  const isNewer = snapshot && snapshot.writtenAt - found.writtenAt > NEWER_SNAPSHOT_GRACE_MS;
+  return { handoff: found, newer: isNewer ? snapshot : null, expired: null };
 }

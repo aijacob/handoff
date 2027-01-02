@@ -3,23 +3,20 @@ import path from 'node:path';
 import { loadConfig } from './config.js';
 import { gitInfo, gitStatus } from './git.js';
 import { parseTranscript } from './transcript.js';
-import { renderAutoSnapshot, buildInjection, relativeTime } from './render.js';
+import { renderAutoSnapshot, buildInjection, buildCombinedInjection } from './render.js';
 import { redact } from './redact.js';
 import {
   slugify,
   snapshotFile,
   writeAtomic,
   pruneSnapshots,
-  findHandoff,
-  listSnapshots,
+  resolveHandoff,
   handoffDir,
   NO_GIT_SLUG,
 } from './store.js';
 
 export const INJECT_SOURCES = new Set(['startup', 'resume', 'clear', 'compact']);
-const DAY_MS = 24 * 60 * 60 * 1000;
 const HOOK_DEADLINE_MS = 950;
-const NEWER_SNAPSHOT_GRACE_MS = 15 * 60 * 1000;
 
 /**
  * Project root: the git top level when there is one, otherwise the session cwd.
@@ -94,13 +91,12 @@ export function runSessionStart(input = {}, { now = new Date(), env = process.en
   const { root, info: git } = resolveRoot(input, env);
   const config = loadConfig(root, { warn });
   const slug = git.isRepo ? slugify(git.branch) : NO_GIT_SLUG;
-  const found = findHandoff(root, slug, git.isRepo ? git.branch : null);
+  const { handoff: found, newer, expired } = resolveHandoff(root, slug, git.isRepo ? git.branch : null, {
+    maxAgeDays: config.maxAgeDays,
+    now,
+  });
+  if (expired) return { output: null, reason: `handoff is older than ${config.maxAgeDays} days`, path: expired.path };
   if (!found) return { output: null, reason: 'no handoff for this branch' };
-
-  const ageMs = now - found.writtenAt;
-  if (ageMs > config.maxAgeDays * DAY_MS) {
-    return { output: null, reason: `handoff is older than ${config.maxAgeDays} days`, path: found.path };
-  }
 
   const branchLabel = git.isRepo ? git.branch || slug : 'no-git';
   const notes = [];
@@ -114,29 +110,17 @@ export function runSessionStart(input = {}, { now = new Date(), env = process.en
     }
   }
   if (found.kind === 'auto') notes.push('This is a mechanical auto snapshot, not an agent-written handoff.');
-  if (found.kind === 'agent') {
-    const [latest] = listSnapshots(root, slug);
-    // /handoff followed by /clear always leaves a SessionEnd snapshot seconds later; only flag real drift.
-    if (latest && latest.date - found.writtenAt > NEWER_SNAPSHOT_GRACE_MS) {
-      notes.push(
-        `A newer auto snapshot exists (.handoff/auto/${latest.name}, ${relativeTime(latest.date, now)}). Read it if this handoff looks out of date.`,
-      );
-    }
-  }
 
-  const { text, truncated } = buildInjection({
-    branch: branchLabel,
-    writtenAt: found.writtenAt,
-    // Agent-written files are not redacted when written, so redact again before they reach the model.
-    content: redact(found.content, { extra: config.extraRedactPatterns }),
-    now,
-    maxChars: config.maxInjectChars,
-    notes,
-  });
+  // Agent-written files are not redacted when written, so redact again before they reach the model.
+  const clean = (h) => ({ ...h, content: redact(h.content, { extra: config.extraRedactPatterns }) });
+  const shared = { branch: branchLabel, now, maxChars: config.maxInjectChars, notes };
+  const { text, truncated } = newer
+    ? buildCombinedInjection({ ...shared, handoff: clean(found), snapshot: clean(newer) })
+    : buildInjection({ ...shared, writtenAt: found.writtenAt, content: clean(found).content });
   const output = JSON.stringify({
     hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text },
   });
-  return { output, reason: 'injected', path: found.path, kind: found.kind, truncated, chars: text.length };
+  return { output, reason: 'injected', path: found.path, kind: found.kind, newer: newer ? newer.path : null, truncated, chars: text.length };
 }
 
 export function readStdin(stream = process.stdin) {
