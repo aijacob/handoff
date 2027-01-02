@@ -20,7 +20,7 @@ body:
     attributes:
       label: Versions
       description: handoff version, Node version, OS, and the agent (Claude Code version if relevant).
-      placeholder: handoff 0.1.0, Node 22.11, Windows 11, Claude Code 2.1.300
+      placeholder: handoff 0.1.1, Node 22.11, Windows 11, Claude Code 2.1.300
     validations:
       required: true
   - type: markdown

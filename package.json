@@ -1,6 +1,6 @@
 {
   "name": "@aijacob/handoff",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Never lose context again. Saves where your agent was before /clear, compaction or closing the session, and restores it next time.",
   "type": "module",
   "bin": {
